@@ -1,6 +1,6 @@
 [project]
 name = "xfc-conv-svg"
-version = "0.1.0"
+version = "1.0.0"
 description = "SVG and HTML (inline <svg>) to and from xfc/vector; standard library only"
 readme = "README.md"
 license = "MIT"
