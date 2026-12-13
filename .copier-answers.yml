@@ -1,0 +1,11 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 838deda
+_src_path: /home/leon/Documents/Projekty/XFileConverter/xfc-module-template
+author: XFileConverter contributors
+core_requirement: '>=1.0,<2'
+description: SVG and HTML (inline <svg>) to and from xfc/vector; standard library
+    only
+github_owner: XFileConverter
+kind: converter
+license: MIT
+name: svg
