@@ -18,10 +18,13 @@ dev = [
     "pytest>=8",
     "ruff>=0.14",
     "xfc-core",  # provided by the manager at runtime; installed here only for development
+    "xfc-format-vector",  # likewise (fmt.vector in [tool.xfc.requires])
 ]
 
 [tool.uv.sources]
 xfc-core = { git = "https://github.com/XFileConverter/xfc-core", branch = "main" }
+# TODO before publishing: git = "https://github.com/XFileConverter/xfc-format-vector", branch = "main"
+xfc-format-vector = { path = "../xfc-format-vector", editable = true }
 
 [build-system]
 requires = ["uv_build>=0.13,<1"]
@@ -38,33 +41,64 @@ platforms = ["linux", "macos", "windows"]
 
 [tool.xfc.requires]
 "xfc.core" = ">=1.0,<2"
+"fmt.vector" = ">=0.1,<1"
 
 [tool.xfc.converter]
 entry = "xfc_conv_svg.plugin:SvgConverter"
 
-# Formats this module reads or writes. Declare only what you use; declarations from all
-# installed modules are merged, so it's fine if another module declares the same format.
-# [[tool.xfc.formats]]
-# id = "image/png"                 # MIME type
-# extensions = ["png"]
-# magic = [{ offset = 0, hex = "89504e470d0a1a0a" }]   # alternatives; "??" = any byte
-# label = "PNG image"
-# category = "image"
+# Formats this module reads and writes. Declarations from all installed modules are merged.
+# SVG and HTML are text: no magic bytes, so they're detected by extension.
+[[tool.xfc.formats]]
+id = "image/svg+xml"
+label = "SVG image"
+category = "image"
+extensions = ["svg"]
 
-# What this converter can do. Internal formats (xfc/<name>) need a [tool.xfc.requires]
-# entry on the format module that defines them, e.g. "fmt.raster" = ">=1.0,<2".
-# [[tool.xfc.conversions]]
-# from = ["image/png"]
-# to = ["xfc/raster"]
-# cost = 1
-# [tool.xfc.conversions.options]   # per-job options, same field spec as config fields
-# quality = { type = "int", default = 90, min = 1, max = 100, label = "Quality" }
+[[tool.xfc.formats]]
+id = "image/svg+xml-compressed"
+label = "Compressed SVG image (SVGZ)"
+category = "image"
+extensions = ["svgz"]
 
-# Persistent per-module settings, stored in <root>/config/conv.svg.toml.
-# [tool.xfc.config]
-# schema-version = 1
-# [tool.xfc.config.fields]
-# example = { type = "int", default = 1, label = "Example setting" }
+[[tool.xfc.formats]]
+id = "text/html"
+label = "HTML document"
+category = "document"
+extensions = ["html", "htm"]
+
+# Decoding: an SVG file → xfc/vector (one page).
+[[tool.xfc.conversions]]
+from = ["image/svg+xml", "image/svg+xml-compressed"]
+to = ["xfc/vector"]
+cost = 1
+
+# Decoding: every <svg> element of an HTML page, and every SVG image embedded as a data: URL
+# (<img src="data:image/svg+xml,…">), each as one page. The page's other content is ignored.
+[[tool.xfc.conversions]]
+from = ["text/html"]
+to = ["xfc/vector"]
+cost = 1
+
+# Encoding: one SVG file per page (several pages → <name>-1.svg, <name>-2.svg, …).
+[[tool.xfc.conversions]]
+from = ["xfc/vector"]
+to = ["image/svg+xml", "image/svg+xml-compressed"]
+cost = 1
+
+# Encoding: an HTML page showing every page of the drawing.
+[[tool.xfc.conversions]]
+from = ["xfc/vector"]
+to = ["text/html"]
+cost = 1
+[tool.xfc.conversions.options]
+embed = { type = "enum", choices = ["inline", "img"], default = "inline", label = "Embed as", help = "inline: <svg> elements in the page (CSS, links and scripts work); img: <img> with a data: URL (each drawing isolated, like an image file)" }
+
+# Persistent settings, stored in <root>/config/conv.svg.toml (xfc-cli config set conv.svg …).
+[tool.xfc.config]
+schema-version = 1
+
+[tool.xfc.config.fields]
+max_svgz_megabytes = { type = "int", default = 500, min = 0, label = "Largest unpacked SVGZ (MB)", help = "SVGZ files that unpack to more are refused, to protect against decompression bombs; 0 = no limit" }
 
 [tool.ruff]
 line-length = 100

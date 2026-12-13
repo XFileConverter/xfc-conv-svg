@@ -98,6 +98,7 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
     { name = "xfc-core" },
+    { name = "xfc-format-vector" },
 ]
 
 [package.metadata]
@@ -107,9 +108,24 @@ dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.14" },
     { name = "xfc-core", git = "https://github.com/XFileConverter/xfc-core?branch=main" },
+    { name = "xfc-format-vector", editable = "../xfc-format-vector" },
 ]
 
 [[package]]
 name = "xfc-core"
 version = "1.0.0"
 source = { git = "https://github.com/XFileConverter/xfc-core?branch=main#1ca627892b1e807dda9a2269dc8afbfb0cccdb22" }
+
+[[package]]
+name = "xfc-format-vector"
+version = "0.1.0"
+source = { editable = "../xfc-format-vector" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "ruff", specifier = ">=0.14" },
+    { name = "xfc-core", git = "https://github.com/XFileConverter/xfc-core?branch=main" },
+]
